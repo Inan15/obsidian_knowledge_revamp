@@ -50,6 +50,11 @@ export class ChangeObjectiveLinksModal extends Modal {
 				this.selectedGqPaths.add(resolved.path);
 			}
 		}
+
+		if (md) {
+			this.appendNewQuestions = md.appendGuidingQuestions;
+			this.appendNewRules = md.appendRuleChecklist;
+		}
 	}
 
 	onOpen(): void {
@@ -204,6 +209,8 @@ export class ChangeObjectiveLinksModal extends Modal {
 			(fm: Record<string, unknown>) => {
 				fm['rulesId'] = newRuleLink;
 				fm['guidingQuestion'] = newGqLinks;
+				fm['appendGuidingQuestions'] = this.appendNewQuestions;
+				fm['appendRuleChecklist'] = this.appendNewRules;
 			},
 		);
 

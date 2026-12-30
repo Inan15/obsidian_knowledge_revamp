@@ -8,6 +8,8 @@ export interface ObjectiveType {
     concept_alias: string[] | null,
     systemDecomposition: string[] | null,
     parameters: string[] | null,
+    appendGuidingQuestions: boolean,
+    appendRuleChecklist: boolean,
     path: string | null
 }
 

@@ -624,6 +624,8 @@ export class CreateObjectiveModal extends Modal {
 				conceptAlias,
 				parameters,
 				gqLinks,
+				this.shouldAppendGuidingQuestions,
+				this.shouldAppendRules,
 			);
 		} else {
 			created = await this.plugin.ofh.createNewObjectiveFile(
@@ -635,6 +637,8 @@ export class CreateObjectiveModal extends Modal {
 				systemDecomposition,
 				conceptAlias,
 				parameters,
+				this.shouldAppendGuidingQuestions,
+				this.shouldAppendRules,
 			);
 
 			if (gqLinks.length > 0) {

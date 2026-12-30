@@ -56,6 +56,8 @@ export class MetaDataParser {
         const concept_alias = requiredAsStringArr (fmh["concept_alias"]);
         const systemDecomposition = requiredAsStringArr(fmh["systemDecomposition"]);
         const parameters = requiredAsStringArr(fmh["parameters"]);
+        const appendGuidingQuestions = optionalAsBoolean(fmh["appendGuidingQuestions"], true);
+        const appendRuleChecklist = optionalAsBoolean(fmh["appendRuleChecklist"], true);
         const path = requiredAsString(fmh["path"]); 
 
         return {
@@ -68,6 +70,8 @@ export class MetaDataParser {
             concept_alias,
             systemDecomposition,
             parameters,
+            appendGuidingQuestions,
+            appendRuleChecklist,
             path
         }
        
@@ -94,6 +98,10 @@ export class MetaDataParser {
     }
 }
 
+
+function optionalAsBoolean(val: unknown, defaultValue: boolean): boolean {
+    return typeof val === 'boolean' ? val : defaultValue;
+}
 
 function requiredAsString(str: unknown) : string | null {
     if (typeof str !== 'string') return null;

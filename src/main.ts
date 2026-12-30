@@ -621,6 +621,12 @@ export default class KnowledgeRevampPlugin extends Plugin {
 			if (res.unresolvedPaths.length > 0) {
 				parts.push(`${res.unresolvedPaths.length} missing link(s)`);
 			}
+			if (res.skippedSections.includes('guidingQuestions')) {
+				parts.push('guiding questions off');
+			}
+			if (res.skippedSections.includes('ruleChecklist')) {
+				parts.push('rule checklist off');
+			}
 
 			new Notice(
 				parts.length > 0

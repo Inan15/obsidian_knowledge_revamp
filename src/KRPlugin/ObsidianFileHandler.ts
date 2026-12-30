@@ -74,7 +74,7 @@ export class K_ObsidianFileHandler {
      */
     async createNewObjectiveFile(name: string, id: string, rulesId: string, subfolder:string | null = null, 
         objective:string = "Type your objective here", systemDecomposition: string[] = [], concept_alias: string[] = [], 
-        parameters:string[] = []): Promise<K_File> {
+        parameters:string[] = [], appendGuidingQuestions = true, appendRuleChecklist = true): Promise<K_File> {
         
         const path = await this.internalForcePath(name, subfolder, "objective");
         const createdFile = await this.internalCreateFile(name, id, rulesId, subfolder, path);
@@ -89,6 +89,8 @@ export class K_ObsidianFileHandler {
             fm['concept_alias'] = concept_alias;
             fm['systemDecomposition'] = systemDecomposition;
             fm['parameters'] = parameters;
+            fm['appendGuidingQuestions'] = appendGuidingQuestions;
+            fm['appendRuleChecklist'] = appendRuleChecklist;
             fm['path'] = path;
         });
 
@@ -111,7 +113,7 @@ export class K_ObsidianFileHandler {
      */
     async createExtensionOfObjectiveFile(name: string, id: string, rulesId: string, parents:string[], subfolder:string | null = null, 
         objective:string = "Type your objective here", systemDecomposition: string[] = [], concept_alias: string[] = [], parameters:string[] = [], 
-        guidingQuestion: string[] = []): Promise<K_File> {
+        guidingQuestion: string[] = [], appendGuidingQuestions = true, appendRuleChecklist = true): Promise<K_File> {
         
         const path = await this.internalForcePath(name, subfolder, "objective");
         const createdFile = await this.internalCreateFile(name, id, rulesId, subfolder, path);
@@ -126,6 +128,8 @@ export class K_ObsidianFileHandler {
             fm['concept_alias'] = concept_alias;
             fm['systemDecomposition'] = systemDecomposition;
             fm['parameters'] = parameters;
+            fm['appendGuidingQuestions'] = appendGuidingQuestions;
+            fm['appendRuleChecklist'] = appendRuleChecklist;
             fm['path'] = path;
         });
 

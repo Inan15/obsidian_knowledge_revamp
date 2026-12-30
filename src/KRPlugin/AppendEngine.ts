@@ -27,6 +27,7 @@ export interface ReloadObjectivePageResult {
 	addedQuestions: string[];
 	addedRules: string[];
 	unresolvedPaths: string[];
+	skippedSections: ('guidingQuestions' | 'ruleChecklist')[];
 }
 
 const GUIDING_QUESTIONS_HEADING = '## Guiding Questions';
@@ -590,43 +591,64 @@ export class AppendEngine {
 				addedQuestions: [],
 				addedRules: [],
 				unresolvedPaths: [],
+				skippedSections: [],
 			};
 		}
 
-		const gqPaths = objMd.guidingQuestion ?? [];
-		const components = objMd.systemDecomposition ?? [];
+		const skippedSections: ('guidingQuestions' | 'ruleChecklist')[] = [];
+		let removedQuestions: string[] = [];
+		let keptAnnotatedQuestions: string[] = [];
+		let addedQuestions: string[] = [];
+		let addedRules: string[] = [];
+		const unresolvedPaths: string[] = [];
 
-		const allowedQuestions = new Set<string>(
-			gqPaths.length > 0
-				? this.getAncestryQuestions(gqPaths, objectiveFile.getPath())
-				: [],
-		);
+		if (objMd.appendGuidingQuestions) {
+			const gqPaths = objMd.guidingQuestion ?? [];
+			const components = objMd.systemDecomposition ?? [];
 
-		const pruned = await this.pruneGuidingQuestions(
-			objectiveFile,
-			allowedQuestions,
-			false,
-		);
+			const allowedQuestions = new Set<string>(
+				gqPaths.length > 0
+					? this.getAncestryQuestions(gqPaths, objectiveFile.getPath())
+					: [],
+			);
 
-		const gqResult = await this.appendGuidingQuestions(
-			objectiveFile,
-			gqPaths,
-			components,
-		);
+			const pruned = await this.pruneGuidingQuestions(
+				objectiveFile,
+				allowedQuestions,
+				false,
+			);
+			removedQuestions = pruned.removedEmptyQuestions;
+			keptAnnotatedQuestions = pruned.keptAnnotatedQuestions;
 
-		const ruleResult = await this.appendRuleCheckList(
-			objectiveFile,
-			objMd.rulesId,
-		);
+			const gqResult = await this.appendGuidingQuestions(
+				objectiveFile,
+				gqPaths,
+				components,
+			);
+			addedQuestions = gqResult.appendedQuestions;
+			unresolvedPaths.push(...gqResult.unresolvedPaths);
+		} else {
+			skippedSections.push('guidingQuestions');
+		}
+
+		if (objMd.appendRuleChecklist) {
+			const ruleResult = await this.appendRuleCheckList(
+				objectiveFile,
+				objMd.rulesId,
+			);
+			addedRules = ruleResult.appendedRules;
+			unresolvedPaths.push(...ruleResult.unresolvedPaths);
+		} else {
+			skippedSections.push('ruleChecklist');
+		}
 
 		return {
-			removedQuestions: pruned.removedEmptyQuestions,
-			keptAnnotatedQuestions: pruned.keptAnnotatedQuestions,
-			addedQuestions: gqResult.appendedQuestions,
-			addedRules: ruleResult.appendedRules,
-			unresolvedPaths: [
-				...new Set([...gqResult.unresolvedPaths, ...ruleResult.unresolvedPaths]),
-			],
+			removedQuestions,
+			keptAnnotatedQuestions,
+			addedQuestions,
+			addedRules,
+			unresolvedPaths: [...new Set(unresolvedPaths)],
+			skippedSections,
 		};
 	}
 
