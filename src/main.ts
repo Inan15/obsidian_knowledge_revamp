@@ -256,6 +256,19 @@ export default class KnowledgeRevampPlugin extends Plugin {
 		});
 
 		this.addCommand({
+			id: 'kr-reload-objective-page',
+			name: 'Reload current objective page',
+			checkCallback: (checking) => {
+				const activeFile = this.getActiveFileInFolder(KR_FOLDERS.objective);
+				if (!activeFile) return false;
+				if (!checking) {
+					void this.reloadObjectivePageWithNotice(activeFile);
+				}
+				return true;
+			},
+		});
+
+		this.addCommand({
 			id: 'test-welcome-parser',
 			name: 'Test: Parse welcome.test.md',
 			callback: () => this.testWelcomeFile(),
@@ -463,12 +476,18 @@ export default class KnowledgeRevampPlugin extends Plugin {
 		const { visibleSkipped, hiddenSkipped } =
 			await this.appendEngine.getSkippedCounts(activeObjective);
 
-		if (visibleSkipped === 0 && hiddenSkipped === 0) {
-			this.skipStatusBarEl.addClass('is-hidden');
-			return;
-		}
-
 		this.skipStatusBarEl.removeClass('is-hidden');
+
+		const reloadEl = this.skipStatusBarEl.createSpan({
+			text: 'Reload page',
+			cls: 'kr-status-bar-action',
+			attr: {
+				'aria-label': 'Reload guiding questions, components, and rule checklist for this note',
+			},
+		});
+		reloadEl.addEventListener('click', () => {
+			void this.reloadObjectivePageWithNotice(activeObjective);
+		});
 
 		if (visibleSkipped > 0) {
 			const hideEl = this.skipStatusBarEl.createSpan({
@@ -584,6 +603,40 @@ export default class KnowledgeRevampPlugin extends Plugin {
 		void this.updateSkippedStatusBar();
 	}
 
+	/** Reloads a single Objective's guiding questions, components, and rule checklist. */
+	async reloadObjectivePageWithNotice(objectiveFile: K_File): Promise<void> {
+		try {
+			const res = await this.appendEngine.reloadObjectivePage(objectiveFile);
+			await this.incompleteEngine.mapObjectiveByFile(objectiveFile);
+			this.refreshSidebar();
+			await this.updateSkippedStatusBar();
+
+			const parts: string[] = [];
+			if (res.addedQuestions.length > 0) parts.push(`+${res.addedQuestions.length} question(s)`);
+			if (res.removedQuestions.length > 0) parts.push(`-${res.removedQuestions.length} removed`);
+			if (res.addedRules.length > 0) parts.push(`+${res.addedRules.length} rule(s)`);
+			if (res.keptAnnotatedQuestions.length > 0) {
+				parts.push(`${res.keptAnnotatedQuestions.length} answered kept`);
+			}
+			if (res.unresolvedPaths.length > 0) {
+				parts.push(`${res.unresolvedPaths.length} missing link(s)`);
+			}
+
+			new Notice(
+				parts.length > 0
+					? `Reloaded page: ${parts.join(', ')}.`
+					: 'Reloaded page: already up to date.',
+				5000,
+			);
+		} catch (err) {
+			console.error('Failed to reload objective page:', err);
+			new Notice(
+				err instanceof Error ? err.message : 'Failed to reload objective page.',
+				6000,
+			);
+		}
+	}
+
 	private async handleFileRenamed(file: TAbstractFile, oldPath: string): Promise<void> {
 		if (this.isRefactoringIds || !(file instanceof TFile) || file.extension !== 'md') {
 			return;
@@ -594,6 +647,31 @@ export default class KnowledgeRevampPlugin extends Plugin {
 		this.ruleIdEngine.removeObjective(oldPath);
 		this.abstractionEngine.removeObjective(oldPath);
 		this.incompleteEngine.removeFile(oldPath);
+
+		// Keep dismissed abstraction keys synced with the moved/renamed file path
+		const migrated = this.abstractionEngine.renameObjectiveInDismissed(oldPath, file.path);
+		if (migrated.changed) {
+			this.settings.dismissedAbstractions = migrated.keys;
+			await this.saveSettings();
+		}
+
+		// Keep the YAML `path` property synced when moving/renaming KR notes
+		const isKRNote =
+			isInFolder(file.path, KR_FOLDERS.objective) ||
+			isInFolder(file.path, KR_FOLDERS.rules) ||
+			isInFolder(file.path, KR_FOLDERS.guidingQuestions);
+		if (isKRNote) {
+			const cachedPath: unknown =
+				this.app.metadataCache.getFileCache(file)?.frontmatter?.['path'];
+			if (cachedPath !== file.path) {
+				await this.app.fileManager.processFrontMatter(
+					file,
+					(fm: Record<string, unknown>) => {
+						fm['path'] = file.path;
+					},
+				);
+			}
+		}
 
 		// Propagate rule file rename to every Objective referencing `oldPath`
 		const renameResult = await this.ruleIdEngine.handleRuleRenamed(oldPath, new K_File(file));

@@ -213,6 +213,15 @@ export async function executeIdRefactor(
 						plan.oldPath,
 						new K_File(plan.file),
 					);
+				} else if (folder === KR_FOLDERS.objective) {
+					const migrated = plugin.abstractionEngine.renameObjectiveInDismissed(
+						plan.oldPath,
+						plan.newPath,
+					);
+					if (migrated.changed) {
+						plugin.settings.dismissedAbstractions = migrated.keys;
+						await plugin.saveSettings();
+					}
 				}
 			} catch (err) {
 				console.error(`KR refactor rename failed for ${plan.oldPath}:`, err);

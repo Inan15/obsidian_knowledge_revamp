@@ -111,6 +111,67 @@ export class AbstractionEngine {
 	}
 
 	/**
+	 * Updates any persisted dismissed pair keys that reference `oldPath` to use `newPath`.
+	 * Prevents previously dismissed abstractions from resurfacing when a file is moved or renamed.
+	 * Returns `{ changed, keys }`.
+	 */
+	renameObjectiveInDismissed(
+		oldPath: string,
+		newPath: string,
+	): { changed: boolean; keys: string[] } {
+		const normOld = normalizePath(oldPath);
+		const normNew = normalizePath(newPath);
+		if (normOld === normNew || this.dismissedPairs.size === 0) {
+			return { changed: false, keys: this.getDismissedPairs() };
+		}
+
+		let changed = false;
+		const nextKeys = new Set<string>();
+
+		for (const key of this.dismissedPairs) {
+			const sepIdx = key.indexOf('::');
+			if (sepIdx === -1) {
+				nextKeys.add(key);
+				continue;
+			}
+
+			const aliasPart = key.slice(0, sepIdx);
+			const pairPart = key.slice(sepIdx + 2);
+			const pipeIdx = pairPart.indexOf('||');
+			if (pipeIdx === -1) {
+				nextKeys.add(key);
+				continue;
+			}
+
+			let pathA = pairPart.slice(0, pipeIdx);
+			let pathB = pairPart.slice(pipeIdx + 2);
+			let pairChanged = false;
+
+			if (pathA === normOld) {
+				pathA = normNew;
+				pairChanged = true;
+			}
+			if (pathB === normOld) {
+				pathB = normNew;
+				pairChanged = true;
+			}
+
+			if (pairChanged) {
+				changed = true;
+				nextKeys.add(makeAbstractionPairKey(aliasPart, pathA, pathB));
+			} else {
+				nextKeys.add(key);
+			}
+		}
+
+		if (changed) {
+			this.dismissedPairs = nextKeys;
+		}
+
+		return { changed, keys: [...this.dismissedPairs] };
+	}
+
+	/**
 	 * Indexes a single Objective file's `concept_alias` entries and updates abstraction flags.
 	 * - Returns `false` if the file has no frontmatter (silently skipped).
 	 * - Throws `MissingId`, `MissingRuleId`, or `MissingObjective` from MetaDataParser if fields are missing.

@@ -21,6 +21,14 @@ export interface PruneGuidingQuestionsResult {
 	keptAnnotatedQuestions: string[];
 }
 
+export interface ReloadObjectivePageResult {
+	removedQuestions: string[];
+	keptAnnotatedQuestions: string[];
+	addedQuestions: string[];
+	addedRules: string[];
+	unresolvedPaths: string[];
+}
+
 const GUIDING_QUESTIONS_HEADING = '## Guiding Questions';
 const RULE_CHECKLIST_HEADING = '## Rule Checklist';
 const EXPLANATION_BLOCK = '---\nExplanation\n---';
@@ -563,6 +571,63 @@ export class AppendEngine {
 		}
 
 		return { removedEmptyQuestions, keptAnnotatedQuestions };
+	}
+
+	/**
+	 * Reloads a single Objective page's Guiding Questions and Rule Checklist:
+	 * 1. Keeps all existing content, answers, and notes intact.
+	 * 2. Removes empty/unanswered (including empty `[x] Incomplete`) question blocks
+	 *    that are no longer present in the linked Guiding Question ancestry.
+	 * 3. Appends any newly added guiding questions and newly added `systemDecomposition` components.
+	 * 4. Appends any newly added rules to `## Rule Checklist` above the Explanation block.
+	 */
+	async reloadObjectivePage(objectiveFile: K_File): Promise<ReloadObjectivePageResult> {
+		const objMd = this.mdp.getObjectiveFileMetaData(objectiveFile);
+		if (objMd === null) {
+			return {
+				removedQuestions: [],
+				keptAnnotatedQuestions: [],
+				addedQuestions: [],
+				addedRules: [],
+				unresolvedPaths: [],
+			};
+		}
+
+		const gqPaths = objMd.guidingQuestion ?? [];
+		const components = objMd.systemDecomposition ?? [];
+
+		const allowedQuestions = new Set<string>(
+			gqPaths.length > 0
+				? this.getAncestryQuestions(gqPaths, objectiveFile.getPath())
+				: [],
+		);
+
+		const pruned = await this.pruneGuidingQuestions(
+			objectiveFile,
+			allowedQuestions,
+			false,
+		);
+
+		const gqResult = await this.appendGuidingQuestions(
+			objectiveFile,
+			gqPaths,
+			components,
+		);
+
+		const ruleResult = await this.appendRuleCheckList(
+			objectiveFile,
+			objMd.rulesId,
+		);
+
+		return {
+			removedQuestions: pruned.removedEmptyQuestions,
+			keptAnnotatedQuestions: pruned.keptAnnotatedQuestions,
+			addedQuestions: gqResult.appendedQuestions,
+			addedRules: ruleResult.appendedRules,
+			unresolvedPaths: [
+				...new Set([...gqResult.unresolvedPaths, ...ruleResult.unresolvedPaths]),
+			],
+		};
 	}
 
 	/** Cycle-safe BFS over guiding question files and their `parents` chains. */
