@@ -1,8 +1,502 @@
-/*
+/* KR Plugin Styles */
 
-This CSS file will be included with your plugin, and
-available in the app when your plugin is enabled.
+.kr-new-tab-btn {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	cursor: pointer;
+}
 
-If your plugin does not need CSS, delete this file.
+.kr-new-tab-btn-icon {
+	display: inline-flex;
+	align-items: center;
+}
 
-*/
+.kr-sidebar {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 10px;
+}
+
+.kr-sidebar-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.kr-sidebar-title {
+	font-weight: 600;
+	font-size: var(--font-ui-medium);
+}
+
+.kr-sidebar-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.kr-sidebar-tab {
+	font-size: var(--font-ui-smaller);
+	padding: 4px 8px;
+	border-radius: var(--radius-s);
+	cursor: pointer;
+}
+
+.kr-sidebar-tab.is-active {
+	background-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.kr-sidebar-body {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.kr-sidebar-card {
+	background-color: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-s);
+	padding: 8px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.kr-sidebar-card.is-error {
+	border-color: var(--text-error);
+}
+
+.kr-sidebar-card-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+}
+
+.kr-sidebar-card-title {
+	font-weight: 600;
+	word-break: break-word;
+}
+
+.kr-sidebar-card-subtitle {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+}
+
+.kr-sidebar-btn-row {
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+
+.kr-sidebar-link,
+.kr-sidebar-question-link {
+	cursor: pointer;
+	color: var(--text-accent);
+	word-break: break-word;
+}
+
+.kr-sidebar-link:hover,
+.kr-sidebar-question-link:hover {
+	text-decoration: underline;
+}
+
+.kr-sidebar-badge {
+	background-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+	border-radius: 999px;
+	padding: 1px 7px;
+	font-size: var(--font-ui-smaller);
+	white-space: nowrap;
+}
+
+.kr-sidebar-list {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding-top: 4px;
+	border-top: 1px solid var(--background-modifier-border);
+}
+
+.kr-sidebar-question-row,
+.kr-sidebar-abstraction-item {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	font-size: var(--font-ui-small);
+}
+
+.kr-sidebar-reason,
+.kr-sidebar-meta {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+}
+
+.kr-sidebar-error-msg {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-error);
+	word-break: break-word;
+}
+
+.kr-sidebar-empty {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	padding: 12px 4px;
+	text-align: center;
+}
+
+/* Guiding Question radio-style options (Reading View) */
+li.kr-radio-option {
+	text-decoration: none !important;
+	color: var(--text-normal) !important;
+}
+
+li.kr-radio-option.is-checked {
+	text-decoration: none !important;
+	color: var(--text-normal) !important;
+}
+
+li.kr-radio-option input[type="checkbox"].task-list-item-checkbox {
+	border-radius: 50%;
+}
+
+li.kr-radio-option input[type="checkbox"].task-list-item-checkbox:checked::after {
+	content: "";
+	position: absolute;
+	inset: 3px;
+	border-radius: 50%;
+	background-color: var(--checkbox-marker-color);
+	-webkit-mask-image: none;
+	mask-image: none;
+}
+
+/* Status bar Hide / Restore skipped controls */
+.kr-status-bar-skipped {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.kr-status-bar-skipped.is-hidden {
+	display: none;
+}
+
+.kr-status-bar-action {
+	cursor: pointer;
+	padding: 0 4px;
+	border-radius: var(--radius-s);
+}
+
+.kr-status-bar-action:hover {
+	background-color: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+
+/* Status bar container for Simplified / Full view toggle */
+.kr-status-bar-view-toggle {
+	display: inline-flex;
+	align-items: center;
+}
+
+/* ID seatbelt: discourage accidental edits to `id` in the Properties panel */
+.metadata-property[data-property-key="id"] {
+	cursor: not-allowed;
+}
+
+.metadata-property[data-property-key="id"] .metadata-property-value {
+	pointer-events: none;
+	opacity: 0.72;
+}
+
+/* KR Notes: render Properties as a clean, embedded 2-column table */
+.metadata-container:has(
+	.metadata-property[data-property-key="objective"],
+	.metadata-property[data-property-key="rule_list"],
+	.metadata-property[data-property-key="questions"]
+) {
+	margin-top: 4px;
+	margin-bottom: 18px;
+}
+
+.metadata-container:has(
+	.metadata-property[data-property-key="objective"],
+	.metadata-property[data-property-key="rule_list"],
+	.metadata-property[data-property-key="questions"]
+) .metadata-properties-heading {
+	display: none;
+}
+
+.metadata-container:has(
+	.metadata-property[data-property-key="objective"],
+	.metadata-property[data-property-key="rule_list"],
+	.metadata-property[data-property-key="questions"]
+) .metadata-properties {
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+	box-sizing: border-box;
+	border: 1px solid var(--background-modifier-border);
+	border-bottom: none;
+	border-radius: var(--radius-m);
+	background-color: var(--background-primary);
+}
+
+.metadata-container:has(
+	.metadata-property[data-property-key="objective"],
+	.metadata-property[data-property-key="rule_list"],
+	.metadata-property[data-property-key="questions"]
+) .metadata-property {
+	display: grid;
+	grid-template-columns: minmax(140px, 30%) minmax(0, 1fr);
+	align-items: stretch;
+	gap: 0;
+	width: 100%;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+	border: none;
+	border-bottom: 1px solid var(--background-modifier-border);
+	border-radius: 0;
+	background-color: transparent;
+}
+
+.metadata-container:has(
+	.metadata-property[data-property-key="objective"],
+	.metadata-property[data-property-key="rule_list"],
+	.metadata-property[data-property-key="questions"]
+) .metadata-property:first-child .metadata-property-key {
+	border-top-left-radius: calc(var(--radius-m) - 1px);
+}
+
+.metadata-container:has(
+	.metadata-property[data-property-key="objective"],
+	.metadata-property[data-property-key="rule_list"],
+	.metadata-property[data-property-key="questions"]
+) .metadata-property:last-child .metadata-property-key {
+	border-bottom-left-radius: calc(var(--radius-m) - 1px);
+}
+
+.metadata-container:has(
+	.metadata-property[data-property-key="objective"],
+	.metadata-property[data-property-key="rule_list"],
+	.metadata-property[data-property-key="questions"]
+) .metadata-property:focus-within {
+	background-color: var(--background-primary-alt);
+}
+
+.metadata-container:has(
+	.metadata-property[data-property-key="objective"],
+	.metadata-property[data-property-key="rule_list"],
+	.metadata-property[data-property-key="questions"]
+) .metadata-property-key {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	width: auto;
+	box-sizing: border-box;
+	padding: 8px 12px;
+	margin: 0;
+	border-right: 1px solid var(--background-modifier-border);
+	background-color: var(--background-secondary);
+	pointer-events: none;
+	user-select: none;
+}
+
+.metadata-container:has(
+	.metadata-property[data-property-key="objective"],
+	.metadata-property[data-property-key="rule_list"],
+	.metadata-property[data-property-key="questions"]
+) .metadata-property-icon {
+	display: none;
+}
+
+.metadata-container:has(
+	.metadata-property[data-property-key="objective"],
+	.metadata-property[data-property-key="rule_list"],
+	.metadata-property[data-property-key="questions"]
+) .metadata-property-key-input {
+	font-weight: 600;
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+	letter-spacing: 0.01em;
+	padding: 0;
+	margin: 0;
+	background: transparent;
+	border: none;
+	box-shadow: none;
+}
+
+.metadata-container:has(
+	.metadata-property[data-property-key="objective"],
+	.metadata-property[data-property-key="rule_list"],
+	.metadata-property[data-property-key="questions"]
+) .metadata-property-value {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	min-height: 36px;
+	box-sizing: border-box;
+	padding: 6px 12px;
+	margin: 0;
+	color: var(--text-normal);
+}
+
+.metadata-container:has(
+	.metadata-property[data-property-key="objective"],
+	.metadata-property[data-property-key="rule_list"],
+	.metadata-property[data-property-key="questions"]
+) .metadata-property-value .metadata-input-longtext,
+.metadata-container:has(
+	.metadata-property[data-property-key="objective"],
+	.metadata-property[data-property-key="rule_list"],
+	.metadata-property[data-property-key="questions"]
+) .metadata-property-value .metadata-input-text,
+.metadata-container:has(
+	.metadata-property[data-property-key="objective"],
+	.metadata-property[data-property-key="rule_list"],
+	.metadata-property[data-property-key="questions"]
+) .metadata-property-value .metadata-input-number,
+.metadata-container:has(
+	.metadata-property[data-property-key="objective"],
+	.metadata-property[data-property-key="rule_list"],
+	.metadata-property[data-property-key="questions"]
+) .metadata-property-value .multi-select-container {
+	padding: 0;
+	margin: 0;
+	min-height: 0;
+}
+
+.metadata-container:has(
+	.metadata-property[data-property-key="objective"],
+	.metadata-property[data-property-key="rule_list"],
+	.metadata-property[data-property-key="questions"]
+) .metadata-property-value .multi-select-input {
+	padding-inline: 0;
+	margin: 0;
+}
+
+.metadata-container:has(
+	.metadata-property[data-property-key="objective"],
+	.metadata-property[data-property-key="rule_list"],
+	.metadata-property[data-property-key="questions"]
+) .metadata-property-value:hover,
+.metadata-container:has(
+	.metadata-property[data-property-key="objective"],
+	.metadata-property[data-property-key="rule_list"],
+	.metadata-property[data-property-key="questions"]
+) .metadata-property-value:focus-within {
+	background-color: transparent;
+	box-shadow: none;
+}
+
+.metadata-container:has(
+	.metadata-property[data-property-key="objective"],
+	.metadata-property[data-property-key="rule_list"],
+	.metadata-property[data-property-key="questions"]
+) .metadata-add-button {
+	margin-top: 6px;
+	font-size: var(--font-ui-smaller);
+	opacity: 0.65;
+}
+
+.metadata-container:has(
+	.metadata-property[data-property-key="objective"],
+	.metadata-property[data-property-key="rule_list"],
+	.metadata-property[data-property-key="questions"]
+) .metadata-add-button:hover {
+	opacity: 1;
+}
+
+/* Simplified view: on Objective notes, show only objective, systemDecomposition, concept_alias, and rulesId */
+body.kr-simplified-view
+	.metadata-container:has(.metadata-property[data-property-key="objective"])
+	.metadata-property:not([data-property-key="objective"]):not([data-property-key="systemDecomposition"]):not([data-property-key="concept_alias"]):not([data-property-key="rulesId"]) {
+	display: none;
+}
+
+body.kr-simplified-view
+	.metadata-container:has(.metadata-property[data-property-key="objective"])
+	.metadata-add-button {
+	display: none;
+}
+
+/* ID refactor modal */
+.kr-refactor-warning {
+	background-color: var(--background-secondary);
+	border-left: 3px solid var(--text-warning);
+	padding: 8px 10px;
+	border-radius: var(--radius-s);
+	margin-bottom: 12px;
+	font-size: var(--font-ui-small);
+}
+
+.kr-refactor-list {
+	max-height: 180px;
+	overflow-y: auto;
+	font-size: var(--font-ui-smaller);
+	margin-top: 4px;
+	padding-left: 18px;
+}
+
+.kr-refactor-error {
+	color: var(--text-error);
+	font-size: var(--font-ui-small);
+	margin-top: 6px;
+}
+
+/* Native Graph View KR filter toolbar overlay */
+.kr-graph-toolbar {
+	position: absolute;
+	top: 10px;
+	left: 10px;
+	z-index: 20;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 8px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	background-color: var(--background-primary);
+	box-shadow: var(--shadow-s);
+}
+
+.kr-graph-chip {
+	font-size: var(--font-ui-smaller);
+	padding: 3px 9px;
+	height: auto;
+	border-radius: 999px;
+	border: 1px solid var(--background-modifier-border);
+	background-color: var(--background-secondary);
+	color: var(--text-muted);
+	cursor: pointer;
+}
+
+.kr-graph-chip:hover {
+	color: var(--text-normal);
+	background-color: var(--background-modifier-hover);
+}
+
+.kr-graph-chip.is-active {
+	background-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+	border-color: var(--interactive-accent);
+}
+
+.kr-graph-chip.is-focus {
+	background-color: var(--background-modifier-active-hover);
+	color: var(--text-normal);
+	border-color: var(--interactive-accent);
+}
+
+.kr-graph-divider {
+	color: var(--background-modifier-border);
+	font-size: var(--font-ui-smaller);
+	user-select: none;
+}
+
+.kr-graph-reset {
+	color: var(--text-error);
+}

@@ -5,11 +5,17 @@ import MyPlugin from './main';
 export interface MyPluginSettings {
 	/** An example text setting. */
 	mySetting: string;
+	/** Hide most Objective frontmatter properties except core view fields. */
+	simplifiedView: boolean;
+	/** Persisted pair keys for dismissed abstraction recommendations. */
+	dismissedAbstractions: string[];
 }
 
 /** The value of each setting until the user changes it. */
 export const DEFAULT_SETTINGS: MyPluginSettings = {
 	mySetting: 'default',
+	simplifiedView: false,
+	dismissedAbstractions: [],
 };
 
 /** The plugin's tab in the Obsidian settings window. */
