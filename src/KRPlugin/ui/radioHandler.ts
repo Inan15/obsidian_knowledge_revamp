@@ -1,5 +1,5 @@
 import { MarkdownPostProcessorContext } from 'obsidian';
-import type MyPlugin from '../../main';
+import type KnowledgeRevampPlugin from '../../main';
 import { KR_FOLDERS } from '../constants';
 import type { QuestionState } from '../AppendEngine';
 
@@ -117,7 +117,7 @@ function findRadioContext(checkbox: HTMLInputElement): RadioContext | null {
  *    inside any Objective note behaves like a true radio button (Reading View & Live Preview).
  * 2. A Markdown post-processor tagging those 3 items with `.kr-radio-option` in Reading View.
  */
-export function registerGuidingQuestionRadios(plugin: MyPlugin): void {
+export function registerGuidingQuestionRadios(plugin: KnowledgeRevampPlugin): void {
 	plugin.registerDomEvent(
 		document,
 		'click',

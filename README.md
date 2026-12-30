@@ -79,7 +79,7 @@ Instead of connecting notes with vague links, every note has one clear job insid
 
 ## Installation
 
-> **Requirements:** Obsidian Desktop **1.5.7+** (uses `Vault.getFolderByPath` and `FileManager.processFrontMatter`).
+> **Requirements:** Obsidian Desktop **1.7.2+** (uses `Vault.getFolderByPath`, `FileManager.processFrontMatter`, and `Workspace.revealLeaf`).
 
 ### Option 1: From a GitHub Release (easiest)
 1. Download `main.js`, `manifest.json`, and `styles.css` from the latest Release on this repository.

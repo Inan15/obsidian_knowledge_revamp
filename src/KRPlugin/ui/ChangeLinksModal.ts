@@ -1,5 +1,5 @@
 import { App, Modal, Notice, Setting } from 'obsidian';
-import type MyPlugin from '../../main';
+import type KnowledgeRevampPlugin from '../../main';
 import { K_File } from '../ObsidianFileHandler';
 import { KR_FOLDERS } from '../constants';
 import { listFolderFiles, resolveLinkToTFile, toWikiLink } from './treeHelpers';
@@ -14,7 +14,7 @@ import { KRFileSuggestModal } from './FileSuggestModal';
  * - Blocks with user notes or marked `[x] Answer` are preserved so no work is lost.
  */
 export class ChangeObjectiveLinksModal extends Modal {
-	private readonly plugin: MyPlugin;
+	private readonly plugin: KnowledgeRevampPlugin;
 	private readonly objectiveFile: K_File;
 
 	private allRulePaths: string[] = [];
@@ -26,7 +26,7 @@ export class ChangeObjectiveLinksModal extends Modal {
 	private appendNewQuestions = true;
 	private appendNewRules = true;
 
-	constructor(app: App, plugin: MyPlugin, objectiveFile: K_File) {
+	constructor(app: App, plugin: KnowledgeRevampPlugin, objectiveFile: K_File) {
 		super(app);
 		this.plugin = plugin;
 		this.objectiveFile = objectiveFile;

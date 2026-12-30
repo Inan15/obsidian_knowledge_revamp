@@ -1,5 +1,5 @@
 import { App, Modal, Notice, Setting, TFile, normalizePath } from 'obsidian';
-import type MyPlugin from '../../main';
+import type KnowledgeRevampPlugin from '../../main';
 import { K_File } from '../ObsidianFileHandler';
 import { MetaDataParser } from '../Parser';
 import { KR_FOLDERS } from '../constants';
@@ -171,7 +171,7 @@ async function waitForFrontmatterId(
 }
 
 export async function executeIdRefactor(
-	plugin: MyPlugin,
+	plugin: KnowledgeRevampPlugin,
 	plans: PlannedRename[],
 	newId: string,
 	folder: KRFolderName,
@@ -250,7 +250,7 @@ export interface IdRefactorModalOptions {
  * - When triggered by `ChangeID`, also offers a one-click **Revert ID** button.
  */
 export class IdRefactorModal extends Modal {
-	private readonly plugin: MyPlugin;
+	private readonly plugin: KnowledgeRevampPlugin;
 	private readonly file: K_File;
 	private readonly folder: KRFolderName;
 	private readonly oldId: string;
@@ -261,7 +261,7 @@ export class IdRefactorModal extends Modal {
 	private errorMessage = '';
 	private plans: PlannedRename[] = [];
 
-	constructor(app: App, plugin: MyPlugin, options: IdRefactorModalOptions) {
+	constructor(app: App, plugin: KnowledgeRevampPlugin, options: IdRefactorModalOptions) {
 		super(app);
 		this.plugin = plugin;
 		this.file = options.file;

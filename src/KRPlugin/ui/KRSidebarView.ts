@@ -1,5 +1,5 @@
 import { ItemView, WorkspaceLeaf, setIcon } from 'obsidian';
-import type MyPlugin from '../../main';
+import type KnowledgeRevampPlugin from '../../main';
 import type { IncompleteReason } from '../IncompleteEngine';
 
 export const KR_SIDEBAR_VIEW_TYPE = 'kr-sidebar-view';
@@ -7,11 +7,11 @@ export const KR_SIDEBAR_VIEW_TYPE = 'kr-sidebar-view';
 type SidebarTab = 'incomplete' | 'abstractions' | 'errors';
 
 export class KRSidebarView extends ItemView {
-	private readonly plugin: MyPlugin;
+	private readonly plugin: KnowledgeRevampPlugin;
 	private activeTab: SidebarTab = 'incomplete';
 	private expandedFiles: Set<string> = new Set();
 
-	constructor(leaf: WorkspaceLeaf, plugin: MyPlugin) {
+	constructor(leaf: WorkspaceLeaf, plugin: KnowledgeRevampPlugin) {
 		super(leaf);
 		this.plugin = plugin;
 	}
@@ -46,7 +46,7 @@ export class KRSidebarView extends ItemView {
 
 		// Header + Refresh button
 		const header = container.createDiv({ cls: 'kr-sidebar-header' });
-		header.createEl('span', { text: 'KR overview', cls: 'kr-sidebar-title' });
+		header.createSpan({ text: 'KR overview', cls: 'kr-sidebar-title' });
 
 		const refreshBtn = header.createEl('button', {
 			cls: 'clickable-icon kr-sidebar-refresh',

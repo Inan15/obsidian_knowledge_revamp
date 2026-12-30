@@ -1,8 +1,8 @@
 import { App, PluginSettingTab, Setting } from 'obsidian';
-import MyPlugin from './main';
+import KnowledgeRevampPlugin from './main';
 
 /** The settings this plugin saves. */
-export interface MyPluginSettings {
+export interface KnowledgeRevampSettings {
 	/** An example text setting. */
 	mySetting: string;
 	/** Hide most Objective frontmatter properties except core view fields. */
@@ -12,17 +12,17 @@ export interface MyPluginSettings {
 }
 
 /** The value of each setting until the user changes it. */
-export const DEFAULT_SETTINGS: MyPluginSettings = {
+export const DEFAULT_SETTINGS: KnowledgeRevampSettings = {
 	mySetting: 'default',
 	simplifiedView: false,
 	dismissedAbstractions: [],
 };
 
 /** The plugin's tab in the Obsidian settings window. */
-export class SampleSettingTab extends PluginSettingTab {
-	plugin: MyPlugin;
+export class KnowledgeRevampSettingTab extends PluginSettingTab {
+	plugin: KnowledgeRevampPlugin;
 
-	constructor(app: App, plugin: MyPlugin) {
+	constructor(app: App, plugin: KnowledgeRevampPlugin) {
 		super(app, plugin);
 		this.plugin = plugin;
 	}
@@ -34,14 +34,13 @@ export class SampleSettingTab extends PluginSettingTab {
 		containerEl.empty();
 
 		new Setting(containerEl)
-			.setName('Settings #1')
-			.setDesc("It's a secret")
-			.addText((text) =>
-				text
-					.setPlaceholder('Enter your secret')
-					.setValue(this.plugin.settings.mySetting)
+			.setName('Simplified view')
+			.setDesc('Show only objective, system decomposition, concept alias, and rule link on objective notes.')
+			.addToggle((toggle) =>
+				toggle
+					.setValue(this.plugin.settings.simplifiedView)
 					.onChange(async (value) => {
-						this.plugin.settings.mySetting = value;
+						this.plugin.settings.simplifiedView = value;
 						await this.plugin.saveSettings();
 					}),
 			);

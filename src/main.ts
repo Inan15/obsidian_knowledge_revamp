@@ -1,5 +1,5 @@
 import { Notice, Plugin, TAbstractFile, TFile, setIcon } from 'obsidian';
-import { DEFAULT_SETTINGS, MyPluginSettings } from './settings';
+import { DEFAULT_SETTINGS, KnowledgeRevampSettings } from './settings';
 import { MissingId } from './KRPlugin/Errors/MissingId';
 import { MissingRuleId } from './KRPlugin/Errors/MissingRuleId';
 import { MissingObjective } from './KRPlugin/Errors/MissingObjective';
@@ -33,10 +33,10 @@ import { attachGraphToolbars } from './KRPlugin/ui/graphToolbar';
 
 /**
  * The plugin's entry point. Obsidian creates one instance of this class
- * when the plugin is enabled and calls {@link MyPlugin.onload}.
+ * when the plugin is enabled and calls {@link KnowledgeRevampPlugin.onload}.
  */
-export default class MyPlugin extends Plugin {
-	settings!: MyPluginSettings;
+export default class KnowledgeRevampPlugin extends Plugin {
+	settings!: KnowledgeRevampSettings;
 	parser!: MetaDataParser;
 	ofh!: K_ObsidianFileHandler;
 	idEngine!: IdEngine;
@@ -668,7 +668,7 @@ export default class MyPlugin extends Plugin {
 		this.settings = Object.assign(
 			{},
 			DEFAULT_SETTINGS,
-			(await this.loadData()) as Partial<MyPluginSettings>,
+			(await this.loadData()) as Partial<KnowledgeRevampSettings>,
 		);
 	}
 

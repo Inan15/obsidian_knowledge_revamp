@@ -1,5 +1,5 @@
 import { App, Modal, Setting } from 'obsidian';
-import type MyPlugin from '../../main';
+import type KnowledgeRevampPlugin from '../../main';
 import { KR_FOLDERS } from '../constants';
 import {
 	CreateGuidingQuestionModal,
@@ -16,9 +16,9 @@ import { listFolderFiles } from './treeHelpers';
  * or extend/update the currently active note.
  */
 export class NewNoteChooserModal extends Modal {
-	private readonly plugin: MyPlugin;
+	private readonly plugin: KnowledgeRevampPlugin;
 
-	constructor(app: App, plugin: MyPlugin) {
+	constructor(app: App, plugin: KnowledgeRevampPlugin) {
 		super(app);
 		this.plugin = plugin;
 	}

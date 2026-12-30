@@ -79,7 +79,7 @@ export class K_ObsidianFileHandler {
         const path = await this.internalForcePath(name, subfolder, "objective");
         const createdFile = await this.internalCreateFile(name, id, rulesId, subfolder, path);
 
-        await this.app.fileManager.processFrontMatter(createdFile, (fm) => {
+        await this.app.fileManager.processFrontMatter(createdFile, (fm: Record<string, unknown>) => {
             fm['id'] = id;
             fm['parents'] = [];
             fm['composes'] = null;
@@ -116,7 +116,7 @@ export class K_ObsidianFileHandler {
         const path = await this.internalForcePath(name, subfolder, "objective");
         const createdFile = await this.internalCreateFile(name, id, rulesId, subfolder, path);
 
-        await this.app.fileManager.processFrontMatter(createdFile, (fm) => {
+        await this.app.fileManager.processFrontMatter(createdFile, (fm: Record<string, unknown>) => {
             fm['id'] = id;
             fm['parents'] = parents;
             fm['composes'] = null;
@@ -145,7 +145,7 @@ export class K_ObsidianFileHandler {
         const path = await this.internalForcePath(name, subfolder, "rules");
         const createdFile = await this.internalCreateFile(name, id, null, subfolder, path);
 
-        await this.app.fileManager.processFrontMatter(createdFile, (fm) => {
+        await this.app.fileManager.processFrontMatter(createdFile, (fm: Record<string, unknown>) => {
             fm['id'] = id;
             fm['parents'] = parents;
             fm['rule_list'] = rule_list;
@@ -173,7 +173,7 @@ export class K_ObsidianFileHandler {
         const path = await this.internalForcePath(name, subfolder, "guidingQuestions");
         const createdFile = await this.internalCreateFile(name, id, null, subfolder, path);
 
-        await this.app.fileManager.processFrontMatter(createdFile, (fm) => {
+        await this.app.fileManager.processFrontMatter(createdFile, (fm: Record<string, unknown>) => {
             fm['id'] = id;
             fm['parents'] = parents;
             fm['questions'] = questions;

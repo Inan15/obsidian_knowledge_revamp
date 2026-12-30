@@ -1,5 +1,5 @@
 import { App, Modal, Notice, Setting } from 'obsidian';
-import type MyPlugin from '../../main';
+import type KnowledgeRevampPlugin from '../../main';
 import { K_File } from '../ObsidianFileHandler';
 import { KR_FOLDERS } from '../constants';
 import {
@@ -23,7 +23,7 @@ function parseLines(raw: string): string[] {
 }
 
 export class CreateRuleModal extends Modal {
-	private readonly plugin: MyPlugin;
+	private readonly plugin: KnowledgeRevampPlugin;
 	private readonly parentFile: K_File | null;
 
 	private id = '';
@@ -31,7 +31,7 @@ export class CreateRuleModal extends Modal {
 	private subfolder = '';
 	private rulesText = '';
 
-	constructor(app: App, plugin: MyPlugin, parentFile: K_File | null = null) {
+	constructor(app: App, plugin: KnowledgeRevampPlugin, parentFile: K_File | null = null) {
 		super(app);
 		this.plugin = plugin;
 		this.parentFile = parentFile;
@@ -149,7 +149,7 @@ export class CreateRuleModal extends Modal {
 }
 
 export class CreateGuidingQuestionModal extends Modal {
-	private readonly plugin: MyPlugin;
+	private readonly plugin: KnowledgeRevampPlugin;
 	private readonly parentFile: K_File | null;
 
 	private id = '';
@@ -157,7 +157,7 @@ export class CreateGuidingQuestionModal extends Modal {
 	private subfolder = '';
 	private questionsText = '';
 
-	constructor(app: App, plugin: MyPlugin, parentFile: K_File | null = null) {
+	constructor(app: App, plugin: KnowledgeRevampPlugin, parentFile: K_File | null = null) {
 		super(app);
 		this.plugin = plugin;
 		this.parentFile = parentFile;
@@ -278,7 +278,7 @@ export class CreateGuidingQuestionModal extends Modal {
 }
 
 export class CreateObjectiveModal extends Modal {
-	private readonly plugin: MyPlugin;
+	private readonly plugin: KnowledgeRevampPlugin;
 	private readonly parentFile: K_File | null;
 
 	private id = '';
@@ -298,7 +298,7 @@ export class CreateObjectiveModal extends Modal {
 	private shouldAppendGuidingQuestions = true;
 	private shouldAppendRules = true;
 
-	constructor(app: App, plugin: MyPlugin, parentFile: K_File | null = null) {
+	constructor(app: App, plugin: KnowledgeRevampPlugin, parentFile: K_File | null = null) {
 		super(app);
 		this.plugin = plugin;
 		this.parentFile = parentFile;

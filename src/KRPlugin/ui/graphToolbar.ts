@@ -1,5 +1,5 @@
 import { App, FuzzySuggestModal, TFile, WorkspaceLeaf } from 'obsidian';
-import type MyPlugin from '../../main';
+import type KnowledgeRevampPlugin from '../../main';
 import { K_File } from '../ObsidianFileHandler';
 import { KR_FOLDERS, isInFolder } from '../constants';
 import {
@@ -80,7 +80,7 @@ class AnyKRFileSuggestModal extends FuzzySuggestModal<TFile> {
 /** Collects a file plus its parent chain (for pulling in inherited Rules / Guiding Questions). */
 function collectAncestors(
 	app: App,
-	plugin: MyPlugin,
+	plugin: KnowledgeRevampPlugin,
 	startPaths: string[],
 ): Set<string> {
 	const result = new Set<string>();
@@ -115,7 +115,7 @@ function collectAncestors(
 }
 
 /** Computes the exact list of vault file paths that match the current graph filter state. */
-function buildFocusedPaths(plugin: MyPlugin, filter: GraphFilterState): string[] {
+function buildFocusedPaths(plugin: KnowledgeRevampPlugin, filter: GraphFilterState): string[] {
 	const app = plugin.app;
 	const focusPath = filter.focusRootPath;
 	if (!focusPath) {
@@ -221,7 +221,7 @@ function buildFocusedPaths(plugin: MyPlugin, filter: GraphFilterState): string[]
 }
 
 /** Converts `GraphFilterState` into an Obsidian Graph View search query string. */
-function buildGraphSearchQuery(plugin: MyPlugin, filter: GraphFilterState): string {
+function buildGraphSearchQuery(plugin: KnowledgeRevampPlugin, filter: GraphFilterState): string {
 	// Focus mode: restrict strictly to the chosen root's subtree (+ allowed linked layers)
 	if (filter.focusRootPath) {
 		const paths = buildFocusedPaths(plugin, filter);
@@ -255,7 +255,7 @@ function buildGraphSearchQuery(plugin: MyPlugin, filter: GraphFilterState): stri
  * its live `Search files...` input and `dataEngine.setOptions(...)` directly.
  */
 function applyGraphFilter(
-	plugin: MyPlugin,
+	plugin: KnowledgeRevampPlugin,
 	leaf: WorkspaceLeaf,
 	filter: GraphFilterState,
 ): void {
@@ -338,7 +338,7 @@ function syncOrphansToggle(
 	});
 }
 
-function renderToolbar(plugin: MyPlugin, leaf: WorkspaceLeaf, toolbar: HTMLElement): void {
+function renderToolbar(plugin: KnowledgeRevampPlugin, leaf: WorkspaceLeaf, toolbar: HTMLElement): void {
 	toolbar.empty();
 	const filter = getFilterState(leaf);
 
@@ -430,7 +430,7 @@ function renderToolbar(plugin: MyPlugin, leaf: WorkspaceLeaf, toolbar: HTMLEleme
 }
 
 /** Attaches the compact KR filter toolbar to all open native Graph View leaves. */
-export function attachGraphToolbars(plugin: MyPlugin): void {
+export function attachGraphToolbars(plugin: KnowledgeRevampPlugin): void {
 	const leaves = plugin.app.workspace.getLeavesOfType('graph');
 	for (const leaf of leaves) {
 		const viewContent = leaf.view.containerEl.querySelector('.view-content');
