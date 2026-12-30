@@ -1,118 +1,118 @@
-# Obsidian Sample Plugin
+# Knowledge Revamp (`KR-plugin`)
 
-This is a sample plugin for Obsidian (https://obsidian.md).
+An Obsidian plugin that turns plain Markdown notes into a structured **Rules → Objectives → Guiding Questions** knowledge graph — with **cross-rule abstraction matching**, **per-component question loops**, and **live Graph View filtering**.
 
-This project uses TypeScript to provide type checking and documentation.
-The repo depends on the latest plugin API (obsidian.d.ts) in TypeScript Definition format, which contains TSDoc comments describing what it does.
+Built with a strict *File over App* philosophy: there is **no shadow database**. Everything lives in standard Markdown, YAML frontmatter, and `[[wikilinks]]`, so Obsidian's native editor, Backlinks, and Graph View keep working even if you disable the plugin.
 
-This sample plugin demonstrates some of the basic functionality the plugin API can do.
+> **Heads up:** This was originally built for my own personal engineering/learning workflow, so the structure is intentionally opinionated. Feel free to use it as-is, fork it, or borrow ideas from it!
 
-- Adds a ribbon icon, which shows a Notice when clicked.
-- Adds a command "Open modal (simple)" which opens a Modal.
-- Adds a plugin setting tab to the settings page.
-- Registers a global click event and outputs a Notice on click.
-- Registers a global interval which logs 'setInterval' to the console.
+---
 
-## First time developing plugins?
+## The Mental Model (in 60 seconds)
 
-Quick starting guide for new plugin devs:
+Instead of connecting notes with vague links, every note has one clear job inside three folders:
 
-- Check if [someone already developed a plugin for what you want](https://obsidian.md/plugins)! There might be an existing plugin similar enough that you can partner up with.
-- Make a copy of this repo as a template with the "Use this template" button (login to GitHub if you don't see it).
-- Clone your repo to a local development folder. For convenience, you can place this folder in your `.obsidian/plugins/your-plugin-name` folder.
-- Install NodeJS, then run `npm i` in the command line under your repo folder.
-- Run `npm run dev` to compile your plugin from `src/main.ts` to `main.js`.
-- Make changes to `src/main.ts` (or create new `.ts` files). Those changes should be automatically compiled into `main.js`.
-- Reload Obsidian to load the new version of your plugin.
-- Enable plugin in settings window.
-- For updates to the Obsidian API run `npm update` in the command line under your repo folder.
+| Folder | Role | Key fields |
+| :--- | :--- | :--- |
+| `rules/` | Hard pass/fail constraints (invariants) | `id`, `parents`, `rule_list` |
+| `guidingQuestions/` | Reusable question sets to think through a problem | `id`, `parents`, `questions` |
+| `objective/` | Problems / goals you are solving under a Rule set | `id`, `parents`, `rulesId`, `guidingQuestion`, `objective`, `systemDecomposition`, `concept_alias`, `parameters` |
 
-## Releasing new releases
+### Quick example
+1. **Create a Rule** (`rules/design.Safety.md`) with invariants like `"Must fail safely"`.
+2. **Create a Guiding Question set** (`guidingQuestions/review.Core.md`) with questions like `"What breaks first under load?"`.
+3. **Create an Objective** (`objective/bike.Frame.md`) linked to that Rule and Guiding Question set, with optional `systemDecomposition` components (e.g. `frame, weld, bolt`).
+   - The plugin automatically appends the **Rule Checklist** (inherited up the Rule's parent chain) followed by an `Explanation` section.
+   - It also appends the **Guiding Questions** loop — **once per component** if `systemDecomposition` is set (or flat if empty).
+4. **Extend** notes to build a tree/DAG:
+   - Child notes inherit their parent's `id` (`parents[0]` = primary lineage).
+   - Rule and Guiding Question pickers automatically filter to **descendants** of the parent's Rule / Guiding Question set.
+5. **Discover Abstractions:** If two Objectives share the same `concept_alias` across **unrelated Rule trees** (no shared ancestor Rule), they appear in the **Abstractions** tab so you can unify them — or dismiss the suggestion.
 
-This template includes a GitHub Actions workflow, [`.github/workflows/release.yml`](.github/workflows/release.yml), that builds your plugin and drafts a release whenever you push a tag.
+---
 
-- If your new release needs a newer version of Obsidian, update `minAppVersion` in `manifest.json` first.
-- Run `npm version patch`, `npm version minor` or `npm version major`. This bumps the version in `package.json` and `manifest.json`, and adds the new version to `versions.json` so older versions of Obsidian can download a compatible older version of your plugin.
-- `npm version` also commits these changes and tags the commit with the new version, such as `1.0.1`, so you don't need to create the tag yourself. The tag has no `v` prefix, because `.npmrc` sets `tag-version-prefix=""`.
-- Push the commit and the tag, for example `git push` and then `git push origin 1.0.1`.
-- The workflow then builds `main.js`, creates a [build provenance attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds) for `main.js` and `styles.css` (if present), and creates a draft GitHub release with `manifest.json`, `main.js` and `styles.css` attached.
-- Open the draft on your repo's Releases page, add release notes, and publish it.
+## Features
 
-Users can check that a release file was built by your workflow from your repository with `gh attestation verify main.js --repo <owner>/<repo>`. Artifact attestations are available for public repositories.
+- **Clean creation & extension UI**
+  - Click the **`file-plus`** button next to New note in the File Explorer, the **`Create KR file`** button on Obsidian's New tab screen, or use the Command Palette.
+  - Searchable fuzzy pickers for Rules, Guiding Questions, and extending any existing note across the vault.
+  - Automatic `id.title.md` filenames and `[[wikilink]]` references.
+  - **Change rule set and guiding questions** command safely updates links later — it deletes *empty/unanswered* orphaned questions while **always keeping** questions you've answered or added notes to.
+- **Guiding Questions radio options**
+  - Every appended question gets 3 mutually exclusive radio-style checkboxes: **Skip**, **Incomplete** *(default)*, and **Answer**.
+  - **Skip** strikes through the question heading and moves it to the end of its section (or file).
+  - Bottom **status bar** shows **`Hide skipped (N)`** / **`Restore skipped (N)`** to collapse skipped blocks into a reversible `<details>` block inside the note.
+- **KR Overview sidebar** *(layers icon on the left ribbon)*
+  - **Incomplete:** lists every Objective with incomplete, unanswered, or not-yet-appended questions (`file : count`). Click any question to jump directly to its heading.
+  - **Abstractions:** surfaces shared `concept_alias` matches across disjoint rule trees. Automatically disappears once both Rules share a common ancestor, or click **`×`** to dismiss (persisted in `data.json`, with a restore option).
+  - **Errors:** flags missing required fields, duplicate root IDs, manual ID edits, and broken `rulesId` links.
+- **Native Graph View filter toolbar**
+  - Floating toolbar inside Obsidian's Graph View to toggle **Objectives**, **Rules**, and **Guiding questions** live.
+  - **`Focus root…`** isolates one root note and its descendants (while letting you toggle linked Rules / Guiding Questions on or off).
+  - Automatically manages `Orphans` while filtering and restores your setting on **Reset**.
+- **2-column Properties table & Simplified view**
+  - Scoped CSS renders Properties on KR notes as a clean 2-column table with locked key names.
+  - Toggle **`Simple view` / `Full view`** from the bottom status bar (or command palette) to show only `objective`, `systemDecomposition`, `concept_alias`, and `rulesId` on Objective notes.
+- **ID safety & refactoring**
+  - CSS seatbelt disables accidental edits to `id` in the Properties panel.
+  - Manual YAML edits trigger a **`ChangeID`** prompt offering **Revert ID** or **Refactor ID** (warns that refactoring turns the note into a new root, clears `parents`, updates `parents[0]` descendants' IDs and title prefixes, and renames via `fileManager.renameFile()` so Obsidian updates all `[[wikilinks]]`).
 
-If you do not use GitHub Actions, you can release by hand instead:
+---
 
-- Update the version in `manifest.json` and add it to `versions.json` (or run `npm version` as above).
-- Run `npm run build`.
-- Create a new GitHub release using your new version number as the "Tag version". Use the exact version number, don't include a prefix `v`. See here for an example: https://github.com/obsidianmd/obsidian-sample-plugin/releases
-- Upload the files `manifest.json`, `main.js`, `styles.css` as binary attachments. Note: The manifest.json file must be in two places, first the root path of your repository and also in the release.
-- Publish the release.
+## Commands
 
-## Adding your plugin to the community plugin list
+| Command | Description |
+| :--- | :--- |
+| **Create new rule** | Create a root Rule note in `rules/` |
+| **Extend current rule** | Create a child Rule inheriting the active Rule's `id` |
+| **Create new guiding question set** | Create a root Guiding Question note in `guidingQuestions/` |
+| **Extend current guiding question set** | Create a child Guiding Question note |
+| **Create new objective** | Create a root Objective note in `objective/` |
+| **Extend current objective** | Create a child Objective with descendant-filtered pickers |
+| **Change objective rule and guiding questions** | Re-link an Objective's Rule / GQ sets with safe pruning |
+| **Open KR sidebar** | Open/reveal the **KR overview** panel in the right dock |
+| **Rebuild KR indexes** | Rescan `objective/` and `rules/` and refresh counts |
+| **Toggle simplified view** | Switch Objective Properties between Simple and Full view |
+| **Refactor ID (make root)** | Split the active note into a new root ID and rename primary children |
 
-- Check the [plugin guidelines](https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines).
-- Publish an initial version.
-- Make sure you have a `README.md` file in the root of your repo.
-- Make a pull request at https://github.com/obsidianmd/obsidian-releases to add your plugin.
+---
 
-## How to use
+## Installation
 
-- Clone this repo.
-- Make sure your NodeJS is at least v18 (`node --version`).
-- `npm i` to install dependencies.
-- `npm run dev` to start compilation in watch mode.
+> **Requirements:** Obsidian Desktop **1.5.7+** (uses `Vault.getFolderByPath` and `FileManager.processFrontMatter`).
 
-## Manually installing the plugin
+### Option 1: From a GitHub Release (easiest)
+1. Download `main.js`, `manifest.json`, and `styles.css` from the latest Release on this repository.
+2. Place them inside your vault at:
+   ```text
+   <YourVault>/.obsidian/plugins/KR-plugin/
+   ```
+3. Reload Obsidian, then enable **Knowledge Revamp** under **Settings → Community plugins**.
 
-- Copy over `main.js`, `styles.css`, `manifest.json` to your vault `VaultFolder/.obsidian/plugins/your-plugin-id/`.
+### Option 2: Build from source
+Requires **Node.js 18+**.
 
-## Improve code quality with eslint
-
-- [ESLint](https://eslint.org/) is a tool that analyzes your code to quickly find problems. You can run ESLint against your plugin to find common bugs and ways to improve your code.
-- This project already has eslint preconfigured, you can invoke a check by running`npm run lint`
-- Together with a custom eslint [plugin](https://github.com/obsidianmd/eslint-plugin) for Obsidan specific code guidelines.
-- A GitHub action is preconfigured to automatically lint every commit on all branches.
-
-## Document your code with TSDoc
-
-- The sample code documents its classes, functions and settings with [TSDoc](https://tsdoc.org/) comments (`/** ... */`).
-- Your editor shows these comments when you hover over a name or pick it from autocomplete, the same way it shows the documentation in `obsidian.d.ts`.
-- You can document your own code the same way if you like. It is optional, and most helpful where a name alone does not explain what something does.
-
-## Funding URL
-
-You can include funding URLs where people who use your plugin can financially support it.
-
-The simple way is to set the `fundingUrl` field to your link in your `manifest.json` file:
-
-```json
-{
-	"fundingUrl": "https://buymeacoffee.com"
-}
+```powershell
+git clone https://github.com/Inan15/obsidian_knowledge_revamp.git
+cd obsidian_knowledge_revamp
+npm install
+npm run build
 ```
 
-If you have multiple URLs, you can also do:
+Then copy `main.js`, `manifest.json`, and `styles.css` into `<YourVault>/.obsidian/plugins/KR-plugin/` and enable **Knowledge Revamp** in **Settings → Community plugins**.
 
-```json
-{
-	"fundingUrl": {
-		"Buy Me a Coffee": "https://buymeacoffee.com",
-		"GitHub Sponsor": "https://github.com/sponsors",
-		"Patreon": "https://www.patreon.com/"
-	}
-}
-```
+---
 
-## API Documentation
+## Suggested Setup
+- **Graph View color groups** make the framework click instantly:
+  - `path:rules` → muted red
+  - `path:objective` → warm gold
+  - `path:guidingQuestions` → sage green
+- **Themes that pair well:** **Tokyo Night**, **Minimal (Flexoki)**, **Border**, or **Catppuccin Mocha** (all styles use Obsidian's native CSS variables).
+- **Obsidian link setting:** keep **Settings → Files and links → Automatically update internal links** enabled so ID refactors and file renames update `[[wikilinks]]` automatically.
 
-See https://docs.obsidian.md
+---
 
-## Contributing to this sample plugin
+## License
 
-Only collaborators can open pull requests in this repository. To propose a change:
-
-1. Fork the repository and commit the change on a branch in your fork.
-2. [Open an issue](https://github.com/obsidianmd/obsidian-sample-plugin/issues/new) that explains the change and why it is needed, and links your branch or commit.
-3. A maintainer reviews the proposal and, if it is accepted, lands the change.
-
-If you created your plugin from this template, remove this section from your README.
+See [LICENSE](LICENSE).
