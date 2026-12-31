@@ -27,7 +27,10 @@ import {
 import { ChangeObjectiveLinksModal } from './KRPlugin/ui/ChangeLinksModal';
 import { NewNoteChooserModal } from './KRPlugin/ui/NewNoteChooserModal';
 import { KR_SIDEBAR_VIEW_TYPE, KRSidebarView } from './KRPlugin/ui/KRSidebarView';
-import { registerGuidingQuestionRadios } from './KRPlugin/ui/radioHandler';
+import {
+	createLivePreviewRadioExtension,
+	registerGuidingQuestionRadios,
+} from './KRPlugin/ui/radioHandler';
 import { IdRefactorModal, KRFolderName } from './KRPlugin/ui/IdRefactorModal';
 import { attachGraphToolbars } from './KRPlugin/ui/graphToolbar';
 
@@ -74,6 +77,7 @@ export default class KnowledgeRevampPlugin extends Plugin {
 		});
 
 		registerGuidingQuestionRadios(this);
+		this.registerEditorExtension(createLivePreviewRadioExtension(this));
 
 		this.viewToggleStatusBarEl = this.addStatusBarItem();
 		this.viewToggleStatusBarEl.addClass('kr-status-bar-view-toggle');

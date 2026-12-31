@@ -147,19 +147,89 @@
 	text-align: center;
 }
 
-/* Guiding Question radio-style options (Reading View) */
+/* Guiding Question compact horizontal radio-pill row (Reading View & Live Preview) */
+.kr-radio-group {
+	display: flex !important;
+	flex-direction: row !important;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	list-style: none !important;
+	padding: 2px 0 4px 0 !important;
+	margin: 2px 0 6px 0 !important;
+	max-height: 40px;
+	opacity: 1;
+	transition: opacity 0.4s ease, max-height 0.4s ease, margin 0.4s ease, padding 0.4s ease;
+}
+
+.kr-radio-group.is-answered,
+.kr-radio-group.is-skipped {
+	opacity: 0.32;
+}
+
+.kr-radio-group.is-answered:hover,
+.kr-radio-group.is-skipped:hover {
+	opacity: 1;
+}
+
+/* Smooth fade-away on click when in Simple view */
+.kr-radio-group.is-fading-out {
+	opacity: 0 !important;
+	max-height: 0 !important;
+	padding-top: 0 !important;
+	padding-bottom: 0 !important;
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+	overflow: hidden;
+}
+
+/* Simple view: hide answered/skipped rows completely until hovered */
+body.kr-simplified-view .kr-radio-group.is-answered,
+body.kr-simplified-view .kr-radio-group.is-skipped {
+	opacity: 0;
+	max-height: 6px;
+	padding-top: 0 !important;
+	padding-bottom: 0 !important;
+	margin-top: 0 !important;
+	margin-bottom: 2px !important;
+	overflow: hidden;
+}
+
+body.kr-simplified-view .kr-radio-group.is-answered:hover,
+body.kr-simplified-view .kr-radio-group.is-skipped:hover {
+	opacity: 1;
+	max-height: 40px;
+	padding-top: 2px !important;
+	padding-bottom: 4px !important;
+	margin-top: 2px !important;
+	margin-bottom: 6px !important;
+}
+
+/* Reading View list items */
 li.kr-radio-option {
+	display: inline-flex !important;
+	align-items: center;
+	gap: 4px;
+	margin: 0 !important;
+	padding: 0 !important;
 	text-decoration: none !important;
-	color: var(--text-normal) !important;
+	color: var(--text-muted) !important;
+	font-size: var(--font-ui-smaller);
+	cursor: pointer;
 }
 
 li.kr-radio-option.is-checked {
 	text-decoration: none !important;
 	color: var(--text-normal) !important;
+	font-weight: 500;
 }
 
 li.kr-radio-option input[type="checkbox"].task-list-item-checkbox {
 	border-radius: 50%;
+	margin: 0 !important;
+	width: 13px;
+	height: 13px;
+	flex-shrink: 0;
 }
 
 li.kr-radio-option input[type="checkbox"].task-list-item-checkbox:checked::after {
@@ -170,6 +240,71 @@ li.kr-radio-option input[type="checkbox"].task-list-item-checkbox:checked::after
 	background-color: var(--checkbox-marker-color);
 	-webkit-mask-image: none;
 	mask-image: none;
+}
+
+/* Live Preview pill buttons */
+.kr-radio-widget {
+	user-select: none;
+}
+
+button.kr-radio-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 2px 9px;
+	height: auto;
+	font-size: var(--font-ui-smaller);
+	line-height: 1.4;
+	color: var(--text-muted);
+	background-color: transparent;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 999px;
+	box-shadow: none;
+	cursor: pointer;
+	transition: opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+button.kr-radio-pill:hover {
+	color: var(--text-normal);
+	background-color: var(--background-modifier-hover);
+}
+
+.kr-radio-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	border: 1.5px solid var(--text-muted);
+	background-color: transparent;
+	flex-shrink: 0;
+}
+
+button.kr-radio-pill.is-selected {
+	color: var(--text-normal);
+	border-color: var(--interactive-accent);
+	background-color: var(--background-secondary);
+}
+
+button.kr-radio-pill.is-opt-incomplete.is-selected .kr-radio-dot {
+	border-color: var(--interactive-accent);
+	background-color: var(--interactive-accent);
+}
+
+button.kr-radio-pill.is-opt-answer.is-selected {
+	border-color: var(--color-green);
+}
+
+button.kr-radio-pill.is-opt-answer.is-selected .kr-radio-dot {
+	border-color: var(--color-green);
+	background-color: var(--color-green);
+}
+
+button.kr-radio-pill.is-opt-skip.is-selected {
+	border-color: var(--text-muted);
+}
+
+button.kr-radio-pill.is-opt-skip.is-selected .kr-radio-dot {
+	border-color: var(--text-muted);
+	background-color: var(--text-muted);
 }
 
 /* Status bar Hide / Restore skipped controls */
