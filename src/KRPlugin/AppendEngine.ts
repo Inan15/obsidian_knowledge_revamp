@@ -509,9 +509,9 @@ export class AppendEngine {
 					continue;
 				}
 
-				const level = headingMatch[1].length;
 				const question = stripStrikethrough(headingMatch[2].trim());
-				const stopRegex = level === 4 ? /^#{1,4}\s+/ : /^#{1,3}\s+/;
+				// Stop at level 1-4 so a `### <component>` heading never swallows its `####` children
+				const stopRegex = /^#{1,4}\s+/;
 
 				let endIdx = lines.length;
 				for (let j = i + 1; j < lines.length; j++) {

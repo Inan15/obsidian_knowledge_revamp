@@ -68,10 +68,14 @@ export class IncompleteEngine {
 		}
 
 		const content = await this.app.vault.cachedRead(file.getfileObj());
-		const { incompleteItems, presentFlatQuestions, presentByComponent } =
-			scanNoteForIncompleteQuestions(content);
+		const {
+			incompleteItems,
+			presentFlatQuestions,
+			presentByComponent,
+			archivedQuestions,
+		} = scanNoteForIncompleteQuestions(content);
 
-		if (includeMissingFromNote) {
+		if (includeMissingFromNote && objMd.appendGuidingQuestions) {
 			const startingPaths = objMd.guidingQuestion ?? [];
 			if (startingPaths.length > 0) {
 				const ancestryQuestions = this.collectAncestryQuestions(startingPaths, filePath);
@@ -83,7 +87,7 @@ export class IncompleteEngine {
 					for (const component of components) {
 						const presentForComp = presentByComponent.get(component) ?? new Set<string>();
 						for (const question of ancestryQuestions) {
-							if (!presentForComp.has(question)) {
+							if (!presentForComp.has(question) && !archivedQuestions.has(question)) {
 								incompleteItems.push({
 									question,
 									reason: 'missing-from-note',
@@ -95,7 +99,7 @@ export class IncompleteEngine {
 					}
 				} else {
 					for (const question of ancestryQuestions) {
-						if (!presentFlatQuestions.has(question)) {
+						if (!presentFlatQuestions.has(question) && !archivedQuestions.has(question)) {
 							incompleteItems.push({
 								question,
 								reason: 'missing-from-note',
@@ -283,8 +287,27 @@ function scanNoteForIncompleteQuestions(content: string): {
 	incompleteItems: IncompleteQuestionItem[];
 	presentFlatQuestions: Set<string>;
 	presentByComponent: Map<string, Set<string>>;
+	archivedQuestions: Set<string>;
 } {
-	const lines = content.split('\n');
+	// Extract skipped questions stored inside `<details class="kr-skipped-archive">`
+	// so they aren't falsely flagged as "Not appended" even without their `### component` header.
+	const archiveRegex =
+		/\n*<details class="kr-skipped-archive">\s*<summary>[^<]*<\/summary>\s*([\s\S]*?)<\/details>\s*$/i;
+	const archiveMatch = archiveRegex.exec(content);
+	const archivedQuestions = new Set<string>();
+	if (archiveMatch?.[1]) {
+		const archivedHeadingRegex = /^#{3,4}\s+(.+?)\s*$/gm;
+		let ah: RegExpExecArray | null = archivedHeadingRegex.exec(archiveMatch[1]);
+		while (ah !== null) {
+			if (ah[1] !== undefined) {
+				archivedQuestions.add(stripStrikethrough(ah[1].trim()));
+			}
+			ah = archivedHeadingRegex.exec(archiveMatch[1]);
+		}
+	}
+
+	const bodyContent = archiveMatch ? content.slice(0, archiveMatch.index) : content;
+	const lines = bodyContent.split('\n');
 	const incompleteItems: IncompleteQuestionItem[] = [];
 	const presentFlatQuestions = new Set<string>();
 	const presentByComponent = new Map<string, Set<string>>();
@@ -310,7 +333,8 @@ function scanNoteForIncompleteQuestions(content: string): {
 		const level = headingMatch[1].length;
 		const rawHeading = headingMatch[2].trim();
 		const question = stripStrikethrough(rawHeading);
-		const stopRegex = level === 4 ? /^#{1,4}\s+/ : /^#{1,3}\s+/;
+		// Always stop at level 1-4 so a `### <component>` heading never swallows its `####` children
+		const stopRegex = /^#{1,4}\s+/;
 
 		let endIdx = lines.length;
 		for (let j = i + 1; j < lines.length; j++) {
@@ -345,9 +369,9 @@ function scanNoteForIncompleteQuestions(content: string): {
 		}
 
 		if (level === 3 && !hasOptionLine) {
-			// A `###` heading without checkboxes is a component section heading
+			// A `###` heading without its own checkboxes is a component section heading
 			currentComponent = question;
-			i++;
+			i = endIdx;
 			continue;
 		}
 
@@ -381,7 +405,12 @@ function scanNoteForIncompleteQuestions(content: string): {
 		i = endIdx;
 	}
 
-	return { incompleteItems, presentFlatQuestions, presentByComponent };
+	return {
+		incompleteItems,
+		presentFlatQuestions,
+		presentByComponent,
+		archivedQuestions,
+	};
 }
 
 function stripStrikethrough(text: string): string {
